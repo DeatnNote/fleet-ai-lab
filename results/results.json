@@ -1,0 +1,409 @@
+{
+  "data": {
+    "customers": 300,
+    "vehicles": 5145,
+    "vehicle_weeks": 483652,
+    "fault_rows": 182195,
+    "breakdowns": 3617,
+    "defects": {
+      "breakdown": 3617,
+      "caught_at_service": 428
+    },
+    "defects_with_warning_signs": 0.7018541409147095,
+    "customers_churned": 86,
+    "bulletins": 13,
+    "saving_per_prevented_breakdown": 3850.0
+  },
+  "breakdown": {
+    "rows": {
+      "train": 272844,
+      "test": 108366
+    },
+    "metrics": {
+      "xgboost": {
+        "auc": 0.8322883068522836,
+        "ap": 0.5447598944208971,
+        "base_rate": 0.016435044202055996
+      },
+      "overdue_service_first": {
+        "auc": 0.5070002017880565,
+        "ap": 0.016404718059210562,
+        "base_rate": 0.016435044202055996
+      },
+      "most_fault_codes_first": {
+        "auc": 0.7829976586421958,
+        "ap": 0.09887507644573479,
+        "base_rate": 0.016435044202055996
+      },
+      "warning_codes_first (dashboard rule)": {
+        "auc": 0.8062120299133081,
+        "ap": 0.23409988858377573,
+        "base_rate": 0.016435044202055996
+      }
+    },
+    "policy": {
+      "0.0025": {
+        "xgboost": {
+          "inspections": 272,
+          "breakdowns_prevented": 246,
+          "breakdowns_in_period": 930,
+          "prevented_share": 0.2645161290322581,
+          "net_value": 914460.0,
+          "prevented_by_component": {
+            "battery_12v": 83,
+            "charge_air": 57,
+            "cooling": 50,
+            "brakes": 48,
+            "transmission": 8
+          }
+        },
+        "overdue_service_first": {
+          "inspections": 272,
+          "breakdowns_prevented": 9,
+          "breakdowns_in_period": 930,
+          "prevented_share": 0.00967741935483871,
+          "net_value": 2010.0,
+          "prevented_by_component": {
+            "brakes": 4,
+            "battery_12v": 4,
+            "charge_air": 1
+          }
+        },
+        "most_fault_codes_first": {
+          "inspections": 272,
+          "breakdowns_prevented": 68,
+          "breakdowns_in_period": 930,
+          "prevented_share": 0.07311827956989247,
+          "net_value": 229160.0,
+          "prevented_by_component": {
+            "battery_12v": 20,
+            "charge_air": 17,
+            "cooling": 14,
+            "brakes": 11,
+            "transmission": 6
+          }
+        },
+        "warning_codes_first (dashboard rule)": {
+          "inspections": 272,
+          "breakdowns_prevented": 84,
+          "breakdowns_in_period": 930,
+          "prevented_share": 0.09032258064516129,
+          "net_value": 290760.0,
+          "prevented_by_component": {
+            "battery_12v": 30,
+            "charge_air": 23,
+            "brakes": 20,
+            "transmission": 11
+          }
+        }
+      },
+      "0.005": {
+        "xgboost": {
+          "inspections": 544,
+          "breakdowns_prevented": 455,
+          "breakdowns_in_period": 930,
+          "prevented_share": 0.489247311827957,
+          "net_value": 1686470.0,
+          "prevented_by_component": {
+            "battery_12v": 135,
+            "cooling": 108,
+            "brakes": 90,
+            "charge_air": 86,
+            "transmission": 36
+          }
+        },
+        "overdue_service_first": {
+          "inspections": 544,
+          "breakdowns_prevented": 11,
+          "breakdowns_in_period": 930,
+          "prevented_share": 0.011827956989247311,
+          "net_value": -22930.0,
+          "prevented_by_component": {
+            "brakes": 5,
+            "battery_12v": 4,
+            "charge_air": 2
+          }
+        },
+        "most_fault_codes_first": {
+          "inspections": 544,
+          "breakdowns_prevented": 137,
+          "breakdowns_in_period": 930,
+          "prevented_share": 0.14731182795698924,
+          "net_value": 462170.0,
+          "prevented_by_component": {
+            "battery_12v": 38,
+            "cooling": 33,
+            "charge_air": 31,
+            "brakes": 21,
+            "transmission": 14
+          }
+        },
+        "warning_codes_first (dashboard rule)": {
+          "inspections": 544,
+          "breakdowns_prevented": 299,
+          "breakdowns_in_period": 930,
+          "prevented_share": 0.32150537634408605,
+          "net_value": 1085870.0,
+          "prevented_by_component": {
+            "battery_12v": 102,
+            "charge_air": 76,
+            "brakes": 69,
+            "transmission": 31,
+            "cooling": 21
+          }
+        }
+      },
+      "0.01": {
+        "xgboost": {
+          "inspections": 1084,
+          "breakdowns_prevented": 573,
+          "breakdowns_in_period": 930,
+          "prevented_share": 0.6161290322580645,
+          "net_value": 2075970.0,
+          "prevented_by_component": {
+            "battery_12v": 150,
+            "cooling": 146,
+            "brakes": 118,
+            "charge_air": 110,
+            "transmission": 49
+          }
+        },
+        "overdue_service_first": {
+          "inspections": 1084,
+          "breakdowns_prevented": 22,
+          "breakdowns_in_period": 930,
+          "prevented_share": 0.023655913978494623,
+          "net_value": -45380.0,
+          "prevented_by_component": {
+            "battery_12v": 9,
+            "brakes": 6,
+            "charge_air": 3,
+            "cooling": 3,
+            "transmission": 1
+          }
+        },
+        "most_fault_codes_first": {
+          "inspections": 1084,
+          "breakdowns_prevented": 251,
+          "breakdowns_in_period": 930,
+          "prevented_share": 0.2698924731182796,
+          "net_value": 836270.0,
+          "prevented_by_component": {
+            "battery_12v": 78,
+            "cooling": 55,
+            "charge_air": 49,
+            "brakes": 45,
+            "transmission": 24
+          }
+        },
+        "warning_codes_first (dashboard rule)": {
+          "inspections": 1084,
+          "breakdowns_prevented": 534,
+          "breakdowns_in_period": 930,
+          "prevented_share": 0.5741935483870968,
+          "net_value": 1925820.0,
+          "prevented_by_component": {
+            "battery_12v": 142,
+            "brakes": 119,
+            "cooling": 118,
+            "charge_air": 106,
+            "transmission": 49
+          }
+        }
+      },
+      "0.02": {
+        "xgboost": {
+          "inspections": 2166,
+          "breakdowns_prevented": 590,
+          "breakdowns_in_period": 930,
+          "prevented_share": 0.6344086021505376,
+          "net_value": 2011580.0,
+          "prevented_by_component": {
+            "cooling": 155,
+            "battery_12v": 152,
+            "brakes": 124,
+            "charge_air": 110,
+            "transmission": 49
+          }
+        },
+        "overdue_service_first": {
+          "inspections": 2166,
+          "breakdowns_prevented": 47,
+          "breakdowns_in_period": 930,
+          "prevented_share": 0.05053763440860215,
+          "net_value": -78970.0,
+          "prevented_by_component": {
+            "charge_air": 12,
+            "battery_12v": 12,
+            "brakes": 12,
+            "cooling": 9,
+            "transmission": 2
+          }
+        },
+        "most_fault_codes_first": {
+          "inspections": 2166,
+          "breakdowns_prevented": 427,
+          "breakdowns_in_period": 930,
+          "prevented_share": 0.4591397849462366,
+          "net_value": 1384030.0,
+          "prevented_by_component": {
+            "battery_12v": 119,
+            "cooling": 96,
+            "brakes": 89,
+            "charge_air": 88,
+            "transmission": 35
+          }
+        },
+        "warning_codes_first (dashboard rule)": {
+          "inspections": 2166,
+          "breakdowns_prevented": 570,
+          "breakdowns_in_period": 930,
+          "prevented_share": 0.6129032258064516,
+          "net_value": 1934580.0,
+          "prevented_by_component": {
+            "battery_12v": 149,
+            "cooling": 136,
+            "brakes": 123,
+            "charge_air": 111,
+            "transmission": 51
+          }
+        }
+      }
+    },
+    "top_features": [
+      [
+        "all_codes_2w",
+        28352.259765625
+      ],
+      [
+        "breakdowns_52w",
+        23140.185546875
+      ],
+      [
+        "battery_min_2w",
+        22409.927734375
+      ],
+      [
+        "charge_air_codes_2w",
+        18305.439453125
+      ],
+      [
+        "brake_codes_2w",
+        16160.005859375
+      ],
+      [
+        "coolant_max_2w",
+        13260.2431640625
+      ],
+      [
+        "coolant_vs_baseline",
+        11761.759765625
+      ],
+      [
+        "benign_codes_6w",
+        10419.7958984375
+      ],
+      [
+        "transmission_codes_2w",
+        6903.86376953125
+      ],
+      [
+        "idle_share_4w",
+        4524.9150390625
+      ]
+    ]
+  },
+  "churn": {
+    "rows": {
+      "train": 4519,
+      "test": 1463
+    },
+    "base_rate": 0.05878332194121668,
+    "xgboost": {
+      "auc": 0.6170728411950481,
+      "ap": 0.09117121754459573,
+      "base_rate": 0.05878332194121668,
+      "churners_in_top_10pct": 0.19767441860465115
+    },
+    "rule_breakdowns_per_vehicle": {
+      "auc": 0.5788578135819358,
+      "ap": 0.08459001100322924,
+      "base_rate": 0.05878332194121668,
+      "churners_in_top_10pct": 0.1744186046511628
+    },
+    "rule_price_increase": {
+      "auc": 0.6686975393085743,
+      "ap": 0.09350702441261184,
+      "base_rate": 0.05878332194121668
+    },
+    "top_features": [
+      [
+        "fleet_size",
+        1631.050537109375
+      ],
+      [
+        "tenure_months",
+        1443.9769287109375
+      ],
+      [
+        "miles_share_recent_half",
+        1262.94775390625
+      ],
+      [
+        "industry",
+        1101.0543212890625
+      ],
+      [
+        "tickets_per_vehicle_3m",
+        1098.85693359375
+      ],
+      [
+        "breakdowns_per_vehicle_3m",
+        803.366455078125
+      ]
+    ]
+  },
+  "assistant_template": {
+    "cases": 300,
+    "with_active_defect": 199,
+    "retrieval_recall_at_3": 0.9899497487437185,
+    "action_accuracy": 0.9748743718592965,
+    "code_lookup_action_accuracy": 0.8442211055276382,
+    "action_accuracy_no_codes": 1.0,
+    "lookup_accuracy_no_codes": 0.0,
+    "defects_without_codes": 9,
+    "brake_cases": 38,
+    "brake_cases_removed_from_service": 37,
+    "writers": {
+      "template": 300
+    },
+    "answers_failing_check": 0
+  },
+  "robustness_0.5pct": [
+    {
+      "seed": 101,
+      "xgboost": 0.5590277777777778,
+      "overdue_service_first": 0.01273148148148148,
+      "most_fault_codes_first": 0.15046296296296297,
+      "warning_codes_first (dashboard rule)": 0.39699074074074076,
+      "auc_xgboost": 0.847970812640213
+    },
+    {
+      "seed": 102,
+      "xgboost": 0.5208121827411167,
+      "overdue_service_first": 0.009137055837563452,
+      "most_fault_codes_first": 0.13604060913705585,
+      "warning_codes_first (dashboard rule)": 0.35431472081218274,
+      "auc_xgboost": 0.8150329673569376
+    },
+    {
+      "seed": 103,
+      "xgboost": 0.5312180143295804,
+      "overdue_service_first": 0.01842374616171955,
+      "most_fault_codes_first": 0.13817809621289662,
+      "warning_codes_first (dashboard rule)": 0.3490276356192426,
+      "auc_xgboost": 0.8324596434885727
+    }
+  ],
+  "seconds": 119.70256066322327
+}

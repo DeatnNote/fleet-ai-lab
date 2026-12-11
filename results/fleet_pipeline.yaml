@@ -1,0 +1,261 @@
+# PIPELINE DEFINITION
+# Name: fleet-breakdown-pipeline
+# Inputs:
+#    endpoint_name: str [Default: 'fleet-breakdown']
+#    project: str
+#    region: str [Default: 'us-central1']
+#    serving_image: str [Default: 'us-docker.pkg.dev/vertex-ai/prediction/xgboost-cpu.2-1:latest']
+#    table: str [Default: '']
+components:
+  comp-condition-1:
+    dag:
+      tasks:
+        register-and-deploy:
+          cachingOptions:
+            enableCache: true
+          componentRef:
+            name: comp-register-and-deploy
+          inputs:
+            artifacts:
+              model:
+                componentInputArtifact: pipelinechannel--train-and-evaluate-model
+            parameters:
+              endpoint_name:
+                componentInputParameter: pipelinechannel--endpoint_name
+              project:
+                componentInputParameter: pipelinechannel--project
+              region:
+                componentInputParameter: pipelinechannel--region
+              serving_image:
+                componentInputParameter: pipelinechannel--serving_image
+          taskInfo:
+            name: register-and-deploy
+    inputDefinitions:
+      artifacts:
+        pipelinechannel--train-and-evaluate-model:
+          artifactType:
+            schemaTitle: system.Model
+            schemaVersion: 0.0.1
+      parameters:
+        pipelinechannel--endpoint_name:
+          parameterType: STRING
+        pipelinechannel--project:
+          parameterType: STRING
+        pipelinechannel--region:
+          parameterType: STRING
+        pipelinechannel--serving_image:
+          parameterType: STRING
+        pipelinechannel--train-and-evaluate-Output:
+          parameterType: NUMBER_DOUBLE
+  comp-register-and-deploy:
+    executorLabel: exec-register-and-deploy
+    inputDefinitions:
+      artifacts:
+        model:
+          artifactType:
+            schemaTitle: system.Model
+            schemaVersion: 0.0.1
+      parameters:
+        endpoint_name:
+          parameterType: STRING
+        project:
+          parameterType: STRING
+        region:
+          parameterType: STRING
+        serving_image:
+          parameterType: STRING
+    outputDefinitions:
+      parameters:
+        Output:
+          parameterType: STRING
+  comp-train-and-evaluate:
+    executorLabel: exec-train-and-evaluate
+    inputDefinitions:
+      parameters:
+        project:
+          parameterType: STRING
+        table:
+          parameterType: STRING
+    outputDefinitions:
+      artifacts:
+        metrics:
+          artifactType:
+            schemaTitle: system.Metrics
+            schemaVersion: 0.0.1
+        model:
+          artifactType:
+            schemaTitle: system.Model
+            schemaVersion: 0.0.1
+      parameters:
+        Output:
+          parameterType: NUMBER_DOUBLE
+deploymentSpec:
+  executors:
+    exec-register-and-deploy:
+      container:
+        args:
+        - --executor_input
+        - '{{$}}'
+        - --function_to_execute
+        - register_and_deploy
+        command:
+        - sh
+        - -c
+        - "\nif ! [ -x \"$(command -v pip)\" ]; then\n    python3 -m ensurepip ||\
+          \ python3 -m ensurepip --user || apt-get install python3-pip\nfi\n\nPIP_DISABLE_PIP_VERSION_CHECK=1\
+          \ python3 -m pip install --quiet --no-warn-script-location 'google-cloud-aiplatform>=1.60'\
+          \  &&  python3 -m pip install --quiet --no-warn-script-location 'kfp==2.18.0'\
+          \ '--no-deps' 'typing-extensions>=3.7.4,<5; python_version<\"3.9\"' && \"\
+          $0\" \"$@\"\n"
+        - sh
+        - -ec
+        - 'program_path=$(mktemp -d)
+
+
+          printf "%s" "$0" > "$program_path/ephemeral_component.py"
+
+          _KFP_RUNTIME=true python3 -m kfp.dsl.executor_main                         --component_module_path                         "$program_path/ephemeral_component.py"                         "$@"
+
+          '
+        - "\nimport kfp\nfrom kfp import dsl\nfrom kfp.dsl import *\nfrom typing import\
+          \ *\n\ndef register_and_deploy(project: str, region: str, model: Input[Model],\
+          \ serving_image: str, endpoint_name: str) -> str:\n    from google.cloud\
+          \ import aiplatform\n    aiplatform.init(project=project, location=region)\n\
+          \    m = aiplatform.Model.upload(display_name=\"fleet-breakdown-xgb\", artifact_uri=model.uri,\n\
+          \                                serving_container_image_uri=serving_image)\n\
+          \    eps = aiplatform.Endpoint.list(filter=f'display_name=\"{endpoint_name}\"\
+          ')\n    ep = eps[0] if eps else aiplatform.Endpoint.create(display_name=endpoint_name)\n\
+          \    m.deploy(endpoint=ep, machine_type=\"n1-standard-2\", min_replica_count=1,\
+          \ max_replica_count=1,\n             traffic_percentage=100)\n    return\
+          \ ep.resource_name\n\n"
+        image: python:3.11
+    exec-train-and-evaluate:
+      container:
+        args:
+        - --executor_input
+        - '{{$}}'
+        - --function_to_execute
+        - train_and_evaluate
+        command:
+        - sh
+        - -c
+        - "\nif ! [ -x \"$(command -v pip)\" ]; then\n    python3 -m ensurepip ||\
+          \ python3 -m ensurepip --user || apt-get install python3-pip\nfi\n\nPIP_DISABLE_PIP_VERSION_CHECK=1\
+          \ python3 -m pip install --quiet --no-warn-script-location 'google-cloud-bigquery[pandas]>=3.20'\
+          \ 'xgboost==2.1.4' 'pandas>=2.1' 'scikit-learn>=1.4' 'db-dtypes'  &&  python3\
+          \ -m pip install --quiet --no-warn-script-location 'kfp==2.18.0' '--no-deps'\
+          \ 'typing-extensions>=3.7.4,<5; python_version<\"3.9\"' && \"$0\" \"$@\"\
+          \n"
+        - sh
+        - -ec
+        - 'program_path=$(mktemp -d)
+
+
+          printf "%s" "$0" > "$program_path/ephemeral_component.py"
+
+          _KFP_RUNTIME=true python3 -m kfp.dsl.executor_main                         --component_module_path                         "$program_path/ephemeral_component.py"                         "$@"
+
+          '
+        - "\nimport kfp\nfrom kfp import dsl\nfrom kfp.dsl import *\nfrom typing import\
+          \ *\n\ndef train_and_evaluate(project: str, table: str, model: Output[Model],\
+          \ metrics: Output[Metrics]) -> float:\n    import json\n    import os\n\n\
+          \    import numpy as np\n    import xgboost as xgb\n    from google.cloud\
+          \ import bigquery\n    from sklearn.metrics import average_precision_score\n\
+          \n    df = bigquery.Client(project=project).query(f\"SELECT * FROM `{table}`\"\
+          ).to_dataframe()\n    num = [\"age_years\", \"odometer\", \"miles_per_week_4w\"\
+          , \"idle_share_4w\", \"coolant_max_2w\", \"coolant_vs_baseline\",\n    \
+          \       \"battery_min_2w\", \"battery_vs_baseline\", \"charge_air_codes_2w\"\
+          , \"charge_air_codes_6w\", \"overheat_codes_2w\",\n           \"thermostat_codes_6w\"\
+          , \"brake_codes_2w\", \"brake_codes_6w\", \"voltage_codes_2w\", \"voltage_codes_6w\"\
+          ,\n           \"transmission_codes_2w\", \"transmission_codes_6w\", \"benign_codes_6w\"\
+          , \"all_codes_2w\", \"miles_since_service\",\n           \"breakdowns_52w\"\
+          ]\n    vocab = {\"model\": [\"Van-L\", \"Van-M\", \"Pickup-HD\", \"Pickup-LD\"\
+          , \"EV-Van\"], \"region\": [\"hot\", \"temperate\", \"cold\"],\n       \
+          \      \"industry\": [\"delivery\", \"construction\", \"utilities\", \"\
+          municipal\", \"rental\"]}\n\n    def enc(d):\n        cols = [d[num].astype(float).to_numpy()]\n\
+          \        for c, vs in vocab.items():\n            cols.append(np.column_stack([(d[c].astype(str)\
+          \ == v).astype(float) for v in vs]))\n        return np.column_stack(cols)\n\
+          \    tr, te = df[(df.week >= 8) & (df.week <= 63)], df[(df.week >= 76) &\
+          \ (df.week <= 101)]\n    bst = xgb.train({\"objective\": \"binary:logistic\"\
+          , \"eta\": 0.05, \"max_depth\": 5, \"subsample\": 0.8, \"seed\": 0,\n  \
+          \                   \"colsample_bytree\": 0.8, \"min_child_weight\": 5,\
+          \ \"tree_method\": \"hist\"},\n                    xgb.DMatrix(enc(tr),\
+          \ label=tr.breakdown_next_2w), num_boost_round=400)\n    ap_model = float(average_precision_score(te.breakdown_next_2w,\
+          \ bst.predict(xgb.DMatrix(enc(te)))))\n    rule = (te.charge_air_codes_2w\
+          \ + te.overheat_codes_2w + te.brake_codes_2w + te.voltage_codes_2w\n   \
+          \         + te.transmission_codes_2w + 1e-6 * te.miles_since_service)\n\
+          \    ap_rule = float(average_precision_score(te.breakdown_next_2w, rule))\n\
+          \    metrics.log_metric(\"ap_model\", ap_model)\n    metrics.log_metric(\"\
+          ap_warning_code_rule\", ap_rule)\n    os.makedirs(model.path, exist_ok=True)\n\
+          \    bst.save_model(os.path.join(model.path, \"model.bst\"))\n    model.metadata[\"\
+          framework\"] = \"xgboost\"\n    return ap_model - ap_rule\n\n"
+        image: python:3.11
+pipelineInfo:
+  name: fleet-breakdown-pipeline
+root:
+  dag:
+    tasks:
+      condition-1:
+        componentRef:
+          name: comp-condition-1
+        dependentTasks:
+        - train-and-evaluate
+        inputs:
+          artifacts:
+            pipelinechannel--train-and-evaluate-model:
+              taskOutputArtifact:
+                outputArtifactKey: model
+                producerTask: train-and-evaluate
+          parameters:
+            pipelinechannel--endpoint_name:
+              componentInputParameter: endpoint_name
+            pipelinechannel--project:
+              componentInputParameter: project
+            pipelinechannel--region:
+              componentInputParameter: region
+            pipelinechannel--serving_image:
+              componentInputParameter: serving_image
+            pipelinechannel--train-and-evaluate-Output:
+              taskOutputParameter:
+                outputParameterKey: Output
+                producerTask: train-and-evaluate
+        taskInfo:
+          name: beats-warning-code-rule
+        triggerPolicy:
+          condition: inputs.parameter_values['pipelinechannel--train-and-evaluate-Output']
+            > 0.0
+      train-and-evaluate:
+        cachingOptions:
+          enableCache: true
+        componentRef:
+          name: comp-train-and-evaluate
+        inputs:
+          parameters:
+            project:
+              componentInputParameter: project
+            table:
+              componentInputParameter: table
+        taskInfo:
+          name: train-and-evaluate
+  inputDefinitions:
+    parameters:
+      endpoint_name:
+        defaultValue: fleet-breakdown
+        isOptional: true
+        parameterType: STRING
+      project:
+        parameterType: STRING
+      region:
+        defaultValue: us-central1
+        isOptional: true
+        parameterType: STRING
+      serving_image:
+        defaultValue: us-docker.pkg.dev/vertex-ai/prediction/xgboost-cpu.2-1:latest
+        isOptional: true
+        parameterType: STRING
+      table:
+        defaultValue: ''
+        isOptional: true
+        parameterType: STRING
+schemaVersion: 2.1.0
+sdkVersion: kfp-2.18.0
